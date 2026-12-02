@@ -1,0 +1,40 @@
+diff --git a/dist/serverless/middleware.js b/dist/serverless/middleware.js
+index d9a7153e4d2c3f5550f42a0128951b543c4ac759..6fd23d9e6eb4f52a2bc9f2e0d1b3ef8d4050c19c 100644
+--- a/dist/serverless/middleware.js
++++ b/dist/serverless/middleware.js
+@@ -129,13 +129,18 @@ const isCached = (pathname) =>
+ 
+ // Cached routes go back through \`_isr\`, or every request would re-render.
+ // Keep in step with \`getIsrPath\`.
+-function forwardPath(pathname) {
+-	if (!isCached(pathname)) return '/${NODE_PATH}';
++// The CDN caches responses by the forwarded URL, so it carries the path: under a
++// bare \`/${NODE_PATH}\`, every path would share the entry of the first page that
++// called \`Astro.cache.set()\` (https://github.com/withastro/astro/issues/18808).
++// It carries the query too, as a rendered page can depend on it. The token keeps
++// a direct request from filling the same entry.
++function forwardPath(pathname, search) {
++	const cached = isCached(pathname);
+ 	const params = new URLSearchParams({
+-		'${ASTRO_PATH_PARAM}': pathname,
++		'${ASTRO_PATH_PARAM}': cached ? pathname : pathname + search,
+ 		'${ASTRO_PATH_TOKEN_PARAM}': '${middlewareSecret}',
+ 	});
+-	return '/_isr?' + params.toString();
++	return (cached ? '/_isr?' : '/${NODE_PATH}?') + params.toString();
+ }
+ 
+ export default async function middleware(request, context) {
+@@ -145,10 +150,10 @@ export default async function middleware(request, context) {
+ 		clientAddress: request.headers.get('x-real-ip') || undefined,
+ 	});
+ 	Object.assign(ctx.locals, { vercel: { edge: context }, ...${handlerTemplateCall} });
+-	const { origin, pathname } = new URL(request.url);
++	const { origin, pathname, search } = new URL(request.url);
+ 	const next = async () => {
+ 		const { vercel, ...locals } = ctx.locals;
+-		const response = await fetch(new URL(forwardPath(pathname), request.url), {
++		const response = await fetch(new URL(forwardPath(pathname, search), request.url), {
+ 			method: request.method,
+ 			// Redirects from the rendered route must reach the client, not be followed here.
+ 			redirect: 'manual',
