@@ -1,0 +1,9 @@
+---
+Astro.cache.set({maxAge: 60 * 2}); // Cache in CDN for 2 minutes
+
+const param = Astro.url.searchParams.get("param");
+---
+
+<p>Cached Page <strong>B</strong></p>
+
+<p>URL search param <code>param</code>: {param}</p>

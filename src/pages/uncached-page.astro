@@ -1,0 +1,9 @@
+---
+Astro.cache.set(false); // Disable CDN caching
+
+const param = Astro.url.searchParams.get("param");
+---
+
+<p><strong>Uncached</strong> Page</p>
+
+<p>URL search param <code>param</code>: {param}</p>
