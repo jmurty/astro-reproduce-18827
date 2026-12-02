@@ -9,7 +9,9 @@ export default defineConfig({
   output: "server",
 
   // https://docs.astro.build/en/guides/integrations-guide/vercel/
-  adapter: vercel(),
+  adapter: vercel({
+    middlewareMode: "edge",
+  }),
 
   // https://docs.astro.build/en/guides/caching/#configure-caching
   cache: {
