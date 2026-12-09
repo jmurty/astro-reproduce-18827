@@ -76,3 +76,11 @@ The problematic caching happens upon first visit to a route with
 caching by Vercel's CDN. The CDN caches the content during the edge
 middleware's `fetch()` call that proxies the underlying `_render` function
 through that middleware.
+
+### Bot's proposed fix from #18867
+
+See and deploy this project's branch `bot-factory-fix-18827` to confirm that
+the [bot proposed changes for
+#18867](https://github.com/withastro/astro/issues/18827#issuecomment-7357461778)
+solve the over-caching bug and make this project's example pages behave as
+expected.
